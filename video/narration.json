@@ -1,0 +1,56 @@
+{
+  "hook": [
+    "How many dimensions are there? A simple question. With more than one answer.",
+    "The word gets used in two ways, and almost no one stops to tell them apart.",
+    "One is a measure. How long. How wide. How far along.",
+    "The other is a place. Another place a thing could be. Somewhere you cannot reach by walking."
+  ],
+  "axial": [
+    "Let us begin with the plainest meaning. A dimension is a measure. A number, taken off a ruler.",
+    "Consider, if you will, a point. It has no measure. It is somewhere, but nothing says where it is against.",
+    "Add one axis, and one number is enough. Slide along the line, and it tells you exactly where you are.",
+    "Two axes. Two numbers. Now anything can be placed on a surface: this far across, then this far up.",
+    "Three axes. Three numbers. Across, up, and toward you. Every position in space is an answer to those three questions.",
+    "Three, because that is everything where can ask. A fourth spatial number would have nothing left to say."
+  ],
+  "time": [
+    "Time is called the fourth dimension. But it has a different job. The other three say where. Time says what happens next.",
+    "Take one set of three numbers. Where something is, at a single instant. A snapshot.",
+    "Take another set. And another. Each is a complete answer to where. And the thing has moved between them.",
+    "Time is the progression between those sets. The action that carries one into the next.",
+    "Put them in order, and you have a path. Where, plus when."
+  ],
+  "parallel": [
+    "The second meaning is parallel. Not a position on a ruler, but a whole causality, running beside this one.",
+    "Follow one timeline. At some moment, something goes the other way.",
+    "Slightly different. Or very different. Each branch keeps its own chain of cause and effect, running at the same time as all the others.",
+    "But parallel need not mean different. Take the branches away. One timeline. One copy.",
+    "Parallel can mean position. Different places along the same timeline. Nothing differs, except where you are.",
+    "Another kind of elsewhere. Measured in which, not how far."
+  ],
+  "scalar": [
+    "The third place is scale. Size is not only a property of things. It is somewhere you cannot walk to.",
+    "Everything you have ever seen sits within a few steps of you. Each tick on this ruler is ten times the last.",
+    "Go down. Cells. Atoms. Nuclei. The smallest scale we have ever probed is about ten to the minus nineteen metres.",
+    "And below that, a long dark. At the Planck length, known physics stops making predictions.",
+    "Now zoom out. Count the steps, from us to each end.",
+    "Thirty-five orders of magnitude down. Twenty-seven up. We are closer in scale to the biggest thing than to the smallest.",
+    "Sixteen orders of magnitude that no instrument has touched. Room enough for whole sets of causality to share our space, and our time. Separated from us only by size."
+  ],
+  "freq": [
+    "The fourth place is frequency. Not where. Not when. Not how big. How it vibrates.",
+    "Think of a radio. Every station is in the room with you, right now. None of them interfere. Each is sealed off by its frequency.",
+    "Now suppose matter works the same way. Particles that oscillate only with their own kind, and cannot touch, bond with, or signal anything else.",
+    "Same universe. Same timeline. The exact space you are standing in.",
+    "Whole planets could be here, built from particles we can never reach.",
+    "Never, except, perhaps, through gravity. Mass bends the same space for every layer. It may be the only thing that crosses.",
+    "A cousin of dark matter. Physicists do discuss such hidden sectors. Still speculative. But not idle."
+  ],
+  "finale": [
+    "So. How many dimensions are there?",
+    "It depends which where you mean.",
+    "Three numbers to place a thing. One to order its changes. And three more questions: which branch, which size, which frequency.",
+    "Five ways to be elsewhere. None of them contained in the others.",
+    "Where are you? This one, as far as you can tell."
+  ]
+}

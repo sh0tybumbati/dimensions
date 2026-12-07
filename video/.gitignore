@@ -1,0 +1,8 @@
+node_modules/
+frames/
+audio_draco/
+*.mp4
+*.wav
+*.bak
+narration_draco.json
+narration_tz.json
