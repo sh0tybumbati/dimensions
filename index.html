@@ -775,6 +775,103 @@ scenes.finale = (g, w, h, p, t, S) => {
   }
 };
 
+// ---------- tall screens (phones, and the portrait video render) ----------
+// The scenes keep their own math; on a tall, narrow canvas we move and enlarge them, and redraw 'scalar' upright.
+const tall = (w, h) => h > w * 1.15;
+const wrapScene = (id, s, dy) => {
+  const orig = scenes[id];
+  scenes[id] = (g, w, h, p, t, c) => {
+    if (!tall(w, h)) return orig(g, w, h, p, t, c);
+    g.save(); g.translate(w / 2, h * .34 + h * dy); g.scale(s, s); g.translate(-w / 2, -h * .34);
+    orig(g, w, h, p, t, c); g.restore();
+  };
+};
+// (scale, shift down as a fraction of height). Scenes with right-aligned readouts stay near 1.15 so the readout is not pushed off the edge.
+wrapScene('hook', 1.25, .10);
+wrapScene('axial', 1.15, .10);
+wrapScene('time', 1.15, .10);
+wrapScene('parallel', 1.0, .10);
+wrapScene('freq', 1.0, .07);
+wrapScene('finale', 1.3, .09);
+
+// scalar: the same log ruler turned upright, big at the top, small at the bottom; labels alternate sides
+const scalarWide = scenes.scalar;
+scenes.scalar = (g, w, h, p, t, ch) => {
+  if (!tall(w, h)) return scalarWide(g, w, h, p, t, ch);
+  const f = clamp(w / 540, .66, 1);                       // label scale: phones are narrower than the 540 px video frame
+  const ax = clamp(w * .5, 160 * f + 6, w - 201 * f - 6), y0 = h * .13, y1 = h * .74, len = y1 - y0, ym = (y0 + y1) / 2;
+  let k = 0; while (k < KF.length - 2 && p > KF[k + 1][0]) k++;
+  const u = ss(KF[k][0], KF[k + 1][0], p);
+  const c = lerp(KF[k][1], KF[k + 1][1], u), span = lerp(KF[k][2], KF[k + 1][2], u);
+  const ppd = len / span, Y = v => ym - (v - c) * ppd;
+  const lo = c - span / 2 - 1, hi = c + span / 2 + 1, BG = 'rgba(5,6,10,.88)';
+  const BW = 44 * f;
+
+  const hatch = (v1, v2, col, a, label) => {            // v1 < v2; the band runs along the axis
+    const ya = clamp(Y(v2), y0 - 40, y1 + 40), yb = clamp(Y(v1), y0 - 40, y1 + 40);
+    if (yb - ya < 2) return;
+    g.save(); g.beginPath(); g.rect(ax - BW / 2, ya, BW, yb - ya); g.clip();
+    g.fillStyle = rgba(col, a * .1); g.fillRect(ax - BW / 2, ya, BW, yb - ya);
+    g.strokeStyle = rgba(col, a * .35); g.lineWidth = 1; g.beginPath();
+    for (let y = ya - BW + ((t * 6) % 12); y < yb + BW; y += 12) { g.moveTo(ax - BW / 2, y + BW); g.lineTo(ax + BW / 2, y); }
+    g.stroke(); g.restore();
+    if (label && yb - ya > 110) {
+      g.save(); g.translate(ax - BW / 2 - 6, clamp((ya + yb) / 2, y0 + 60, y1 - 60)); g.rotate(-Math.PI / 2);
+      txt(g, label, 0, 0, { align: 'center', color: rgba(col, a * .9), size: 11 }); g.restore();
+    }
+  };
+  const zone = ss(.5, .62, p);
+  if (zone > 0) hatch(-34.8, -19, C.scale, zone, 'never measured');
+  hatch(26.94, 90, '120,130,160', 1, '');
+  hatch(-90, -34.8, '120,130,160', 1, '');
+
+  // ruler
+  line(g, ax, y0 - 14, ax, y1 + 14, 'rgba(200,215,255,.35)', 1.2);
+  let step = 10; for (const s of [1, 2, 5, 10]) if (ppd * s >= 26 * f) { step = s; break; }
+  for (let v = Math.ceil(lo); v <= hi; v++) {
+    const y = Y(v); if (y < y0 - 8 || y > y1 + 8) continue;
+    const major = v % step === 0;
+    line(g, ax - (major ? 9 : 5), y, ax + (major ? 9 : 5), y, rgba(C.scale, major ? .65 : .3));
+    if (major && !LM.some(l => Math.abs(l[0] - v) < .45)) txt(g, '10' + sup(v), ax + 14, y + 4, { size: 10, color: rgba(C.scale, .55) });
+    if (ppd > 60) for (let m = 2; m <= 9; m++) { const ym2 = Y(v + Math.log10(m)); line(g, ax - 3, ym2, ax + 3, ym2, rgba(C.scale, .22)); }
+  }
+
+  // landmarks, alternating sides
+  g.font = `${12 * f}px ${MONO}`;
+  const items = LM.map((l, i) => ({ l, i, y: Y(l[0]), side: i % 2 ? 1 : -1 })).filter(o => o.y > y0 - 8 && o.y < y1 + 8);
+  for (const o of items) {
+    line(g, ax, o.y, ax + o.side * 50 * f, o.y, rgba(C.white, .35));
+    const you = o.l[1] === 'you';
+    dot(g, ax, o.y, you ? 4.5 : 3, you ? C.white : C.scale, you ? 1 : .85);
+  }
+  for (const o of items) {
+    const nm = o.l[1], val = o.l[2], tw = Math.max(g.measureText(nm).width, g.measureText(val).width) + 10, you = nm === 'you';
+    const x = o.side > 0 ? ax + 54 * f : ax - 54 * f - tw;
+    g.fillStyle = BG; g.fillRect(x, o.y - 15 * f, tw, 30 * f);
+    const al = o.side > 0 ? 'left' : 'right', tx = o.side > 0 ? x + 5 : x + tw - 5;
+    txt(g, nm, tx, o.y - 2, { align: al, color: you ? '#fff' : rgba(C.scale, .95), size: 12 * f });
+    txt(g, val, tx, o.y + 11 * f, { align: al, color: 'rgba(180,190,215,.65)', size: 11 * f });
+  }
+  const yy = Y(0);
+  if (yy > y0 && yy < y1) { g.strokeStyle = rgba(C.white, .3 + .2 * Math.sin(t * 3)); g.beginPath(); g.arc(ax, yy, 9 + Math.sin(t * 3) * 2, 0, TAU); g.stroke(); }
+
+  // brackets, drawn from the edge of the frame inward
+  const vb = (v1, v2, x, col, label, prog) => {
+    if (prog <= 0) return;
+    const ya = Y(v1), yb = ya + (Y(v2) - ya) * prog, left = x < ax;
+    line(g, x, ya, x, yb, rgba(col, .85), 1.5);
+    line(g, x - 6, ya, x + 6, ya, rgba(col, .85), 1.5); line(g, x - 6, yb, x + 6, yb, rgba(col, .85), 1.5);
+    if (prog > .85) {
+      g.save(); g.translate(x + (left ? -8 : 8), (ya + Y(v2)) / 2); g.rotate(-Math.PI / 2);
+      txt(g, label, 0, 0, { align: 'center', base: left ? 'alphabetic' : 'top', color: rgba(col, .95), size: 12 }); g.restore();
+    }
+  };
+  vb(0, -34.8, 26 * f, C.freq, '35 orders of magnitude', ss(.78, .88, p));
+  vb(0, 26.94, w - 26 * f, C.axial, '27 orders of magnitude', ss(.86, .95, p));
+  vb(-34.8, -19, 62 * f, C.scale, '16 orders of magnitude', ss(.92, .98, p));
+  txt(g, 'centre of view  10' + sup(Math.round(c)) + ' m', 20, y0 - 30, { color: 'rgba(143,155,189,.85)', size: 11 });
+};
+
 // ---------- chapters ----------
 const chapters = [...document.querySelectorAll('.chapter')].map(el => ({
   el, id: el.dataset.id, name: el.dataset.name, canvas: el.querySelector('canvas'), g: null, w: 0, h: 0, sized: false,
